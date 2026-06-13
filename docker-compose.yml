@@ -1,0 +1,54 @@
+version: '3'
+services:
+  backend-api:
+    build:
+      context: ./
+      dockerfile: ./api/local.Dockerfile
+    container_name: test-backend
+    networks:
+      - test-api
+    image: test-api:latest
+    ports:
+      - '8080:8080'
+      - '8081:8081'
+    environment:
+      WWWUSER: 'www-data'
+      LARAVEL_SAIL: 1
+      XDEBUG_MODE: debug
+    volumes:
+      - './api:/srv/www'
+
+  frontend:
+    container_name: test-frontend
+    build:
+      context: .
+      dockerfile: ./spa/local.Dockerfile
+    networks:
+      - test-api
+    volumes:
+      - './spa:/app'
+    ports:
+      - 3000:3000
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+
+  postgres:
+    container_name: test-postgres
+    image: postgres:18.4
+    networks:
+      - test-api
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=test
+    volumes:
+      - test-data:/var/lib/postgresql
+
+networks:
+  test-api:
+    driver: bridge
+
+volumes:
+  test-data:
